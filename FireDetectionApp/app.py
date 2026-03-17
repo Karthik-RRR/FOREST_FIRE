@@ -1,21 +1,59 @@
 import os
-import uuid
+import time
 import cv2
 import numpy as np
+import requests
 from io import BytesIO
-from flask import Flask, render_template, request, send_file, Response, url_for, jsonify
+from flask import Flask, render_template, request, send_file, Response, jsonify
 from ultralytics import YOLO
+from dotenv import load_dotenv
 
-# ── DISABLE GPU ───────────────────────────────────────────────────────────
-os.environ['CUDA_VISIBLE_DEVICES'] = ''  # Disable GPU globally
+# ── LOAD ENV ─────────────────────────────────────────
+load_dotenv()
 
-# ── CONFIG ────────────────────────────────────────────────────────────────
-BASE_DIR   = os.path.dirname(os.path.abspath(__file__))
+BOT_TOKEN = "8211948938:AAE1ykcmKpCt3GS8NIgOfUmrZQ6lO0BU6-M"
+CHAT_ID = "6970423787"
+
+# ── TELEGRAM ALERT ───────────────────────────────────
+last_alert_time = 0
+ALERT_INTERVAL = 10  # seconds
+
+def send_telegram_alert(message):
+    global last_alert_time
+
+    if not BOT_TOKEN or not CHAT_ID:
+        print("❌ Telegram not configured")
+        return
+
+    if time.time() - last_alert_time < ALERT_INTERVAL:
+        return
+
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+
+    try:
+        res = requests.post(url, json={
+            "chat_id": CHAT_ID,
+            "text": message
+        }, timeout=5)
+
+        print("Telegram:", res.text)
+
+        if res.status_code == 200:
+            last_alert_time = time.time()
+
+    except Exception as e:
+        print("Telegram error:", e)
+
+
+# ── DISABLE GPU ──────────────────────────────────────
+os.environ['CUDA_VISIBLE_DEVICES'] = ''
+
+# ── PATHS ────────────────────────────────────────────
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_DIR = os.path.join(BASE_DIR, 'uploads')
-OUTPUT_DIR = os.path.join(BASE_DIR, 'outputs')
 MODEL_PATH = os.path.join(BASE_DIR, 'weights', 'best.pt')
 
-# ── CLASS OVERRIDE ────────────────────────────────────────────────────────
+# ── CLASS MAP ────────────────────────────────────────
 CLASS_MAP = {
     0: 'Smoke',
     1: 'Fire'
@@ -26,163 +64,107 @@ COLORS = {
     'Smoke': (0, 255, 255)
 }
 
-# ── APP SETUP ─────────────────────────────────────────────────────────────
+# ── APP ──────────────────────────────────────────────
 app = Flask(__name__)
 model = YOLO(MODEL_PATH)
 model.to('cpu')
 
-# ── HOME ──────────────────────────────────────────────────────────────────
+
 @app.route('/')
 def index():
     return render_template('index.html')
 
-# ── IMAGE PROCESSING ──────────────────────────────────────────────────────
+
+# ── IMAGE DETECTION ──────────────────────────────────
 @app.route('/upload_image', methods=['POST'])
 def upload_image():
-    try:
-        file = request.files.get('file')
-        if not file:
-            return "No file uploaded", 400
+    file = request.files.get('file')
+    if not file:
+        return "No file", 400
 
-        img_bytes = file.read()
-        nparr = np.frombuffer(img_bytes, np.uint8)
-        img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+    img = cv2.imdecode(np.frombuffer(file.read(), np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        return "Decode error", 400
 
-        if img is None:
-            return "Image decode failed", 400
+    results = model(img)[0]
 
-        results = model(img)[0]
+    fire_detected = False
 
-        for det in results.boxes:
-            cls_id = int(det.cls[0])
-            cls_name = CLASS_MAP.get(cls_id, f"Class {cls_id}")
-            x1, y1, x2, y2 = map(int, det.xyxy[0])
-            conf = float(det.conf[0])
-            color = COLORS.get(cls_name, (255, 255, 255))
+    for det in results.boxes:
+        cls_id = int(det.cls[0])
+        cls_name = CLASS_MAP.get(cls_id)
 
-            cv2.rectangle(img, (x1, y1), (x2, y2), color, 2)
-            text = f"{cls_name} {conf:.2f}"
-            font_scale = 0.8
-            thickness = 2
-            text_size = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, font_scale, thickness)[0]
-            label_x = x1
-            label_y = y2 + text_size[1] + 5
-            cv2.putText(img, text, (label_x, label_y),
-                        cv2.FONT_HERSHEY_SIMPLEX, font_scale, color, thickness)
+        if cls_name == "Fire":
+            fire_detected = True
 
-        _, buf = cv2.imencode('.png', img)
-        return send_file(BytesIO(buf.tobytes()), mimetype='image/png')
+        x1, y1, x2, y2 = map(int, det.xyxy[0])
+        conf = float(det.conf[0])
 
-    except Exception as e:
-        return str(e), 500
+        cv2.rectangle(img, (x1, y1), (x2, y2), COLORS[cls_name], 2)
+        cv2.putText(img, f"{cls_name} {conf:.2f}", (x1, y1 - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, COLORS[cls_name], 2)
 
+    if fire_detected:
+        send_telegram_alert("🔥 Fire detected in image!")
+
+    _, buf = cv2.imencode('.jpg', img)
+    return send_file(BytesIO(buf.tobytes()), mimetype='image/jpeg')
+
+
+# ── VIDEO UPLOAD ─────────────────────────────────────
 @app.route('/upload_video', methods=['POST'])
 def upload_video():
     file = request.files['file']
-    if not file:
-        return "No file uploaded", 400
-
-    save_path = os.path.join(UPLOAD_DIR, 'live_input.mp4')
+    path = os.path.join(UPLOAD_DIR, "video.mp4")
     os.makedirs(UPLOAD_DIR, exist_ok=True)
-    file.save(save_path)
+    file.save(path)
 
-    app.config['CURRENT_VIDEO_PATH'] = save_path
+    app.config['VIDEO'] = path
     return jsonify({"stream_url": "/video_feed"})
 
 
+# ── VIDEO STREAM ─────────────────────────────────────
+def gen_frames(path):
+    cap = cv2.VideoCapture(path)
 
-
-# ── SERVE PROCESSED VIDEO FILE ────────────────────────────────────────────
-@app.route('/video_file/<video_id>')
-def serve_video(video_id):
-    output_path = os.path.join(OUTPUT_DIR, f'{video_id}_output.mp4')
-    return send_file(output_path, mimetype='video/mp4', as_attachment=False)
-
-# ── VIDEO PROCESSING FUNCTION ─────────────────────────────────────────────
-def gen_frames(input_path, output_path):
-    cap = cv2.VideoCapture(input_path)
-
-    fps    = cap.get(cv2.CAP_PROP_FPS)
-    width  = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-
-    fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-    out_writer = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
-
-    while cap.isOpened():
+    while True:
         ret, frame = cap.read()
-
-        if not ret or frame is None:
+        if not ret:
             break
 
         results = model(frame)[0]
+        fire_detected = False
+
         for det in results.boxes:
             cls_id = int(det.cls[0])
-            cls_name = CLASS_MAP.get(cls_id, f"Class {cls_id}")
+            cls_name = CLASS_MAP.get(cls_id)
+
+            if cls_name == "Fire":
+                fire_detected = True
+
             x1, y1, x2, y2 = map(int, det.xyxy[0])
             conf = float(det.conf[0])
-            color = COLORS.get(cls_name, (255, 255, 255))
 
-            cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
-            text = f"{cls_name} {conf:.2f}"
-            font_scale = 0.8
-            thickness = 2
-            text_size = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, font_scale, thickness)[0]
-            label_x = x1
-            label_y = y2 + text_size[1] + 5
-            cv2.putText(frame, text, (label_x, label_y),
-                        cv2.FONT_HERSHEY_SIMPLEX, font_scale, color, thickness)
+            cv2.rectangle(frame, (x1, y1), (x2, y2), COLORS[cls_name], 2)
+            cv2.putText(frame, f"{cls_name} {conf:.2f}", (x1, y1 - 10),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, COLORS[cls_name], 2)
 
-        out_writer.write(frame)
+        if fire_detected:
+            send_telegram_alert("🔥 Fire detected in video!")
 
-        ret, buffer = cv2.imencode('.jpg', frame)
-        frame = buffer.tobytes()
+        _, buffer = cv2.imencode('.jpg', frame)
+
         yield (b'--frame\r\n'
-               b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n')
+               b'Content-Type: image/jpeg\r\n\r\n' +
+               buffer.tobytes() + b'\r\n')
 
-    cap.release()
-    out_writer.release()
-
-def gen_live_frames(video_path):
-    cap = cv2.VideoCapture(video_path)
-
-    while cap.isOpened():
-        ret, frame = cap.read()
-        if not ret or frame is None:
-            break
-
-        results = model(frame)[0]
-        for det in results.boxes:
-            cls_id = int(det.cls[0])
-            cls_name = CLASS_MAP.get(cls_id, f"Class {cls_id}")
-            x1, y1, x2, y2 = map(int, det.xyxy[0])
-            conf = float(det.conf[0])
-            color = COLORS.get(cls_name, (255, 255, 255))
-
-            cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
-
-            text = f"{cls_name} {conf:.2f}"
-            font_scale = 0.8
-            thickness = 2
-            text_size = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, font_scale, thickness)[0]
-            label_x = x1
-            label_y = y2 + text_size[1] + 5
-            cv2.putText(frame, text, (label_x, label_y),
-                        cv2.FONT_HERSHEY_SIMPLEX, font_scale, color, thickness)
-
-        ret, buffer = cv2.imencode('.jpg', frame)
-        frame = buffer.tobytes()
-        yield (b'--frame\r\n'
-               b'Content-Type: image/jpeg\r\n\r\n' + frame + b'\r\n')
-
-    cap.release()
 
 @app.route('/video_feed')
 def video_feed():
-    video_path = app.config.get('CURRENT_VIDEO_PATH')
-    return Response(gen_live_frames(video_path),
+    return Response(gen_frames(app.config.get('VIDEO')),
                     mimetype='multipart/x-mixed-replace; boundary=frame')
 
-def run_app():
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host='0.0.0.0', port=port, debug=False)
+
+# ── RUN ──────────────────────────────────────────────
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)

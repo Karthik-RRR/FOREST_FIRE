@@ -6,8 +6,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Retrieve credentials
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-CHAT_ID = os.getenv("CHAT_ID")
+BOT_TOKEN = "AAHvNF0NozFzEQQheVtAnnVatwpKn7ObnwY"
+CHAT_ID = "5937806674"
 
 def send_telegram_alert(message):
     url = f'https://api.telegram.org/bot{BOT_TOKEN}/sendMessage'

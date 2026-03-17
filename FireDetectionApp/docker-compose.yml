@@ -1,0 +1,49 @@
+services:
+  fire-detection:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: forest-fire-detection
+    ports:
+      - "5000:5000"
+    volumes:
+      # Persist uploaded files & model weights outside the container
+      - ./uploads:/app/uploads
+      - ./runs:/app/runs
+      - ./models:/app/models
+    environment:
+      - FLASK_ENV=production
+      # ── Put your Telegram credentials here (or use a .env file) ──
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+    restart: unless-stopped
+
+    # ── GPU support (remove this section for CPU-only) ──────────────
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # ── Optional: run without GPU ────────────────────────────────────
+  # Uncomment the block below and comment out the GPU block above
+  # if you do not have an NVIDIA GPU / nvidia-container-toolkit.
+  #
+  # fire-detection-cpu:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile.cpu
+  #   container_name: forest-fire-detection-cpu
+  #   ports:
+  #     - "5000:5000"
+  #   volumes:
+  #     - ./uploads:/app/uploads
+  #     - ./runs:/app/runs
+  #     - ./models:/app/models
+  #   environment:
+  #     - FLASK_ENV=production
+  #     - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+  #     - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+  #   restart: unless-stopped
