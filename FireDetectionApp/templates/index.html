@@ -1,215 +1,905 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Forest Fire Detection</title>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forest Fire Detection - AI Powered Monitoring System</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #ff6b35;
+        --secondary-color: #f7931e;
+        --accent-color: #4ecdc4;
+        --dark-bg: #0a0a0a;
+        --dark-surface: #1a1a1a;
+        --dark-card: #2a2a2a;
+        --dark-text: #ffffff;
+        --dark-text-secondary: #b0b0b0;
+        --light-bg: #ffffff;
+        --light-surface: #f8f9fa;
+        --light-card: #ffffff;
+        --light-text: #2c3e50;
+        --light-text-secondary: #6c757d;
+        --gradient: linear-gradient(
+          135deg,
+          var(--primary-color),
+          var(--secondary-color)
+        );
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        --shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.15);
+        --border-radius: 16px;
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
 
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+      [data-theme="dark"] {
+        --bg-color: var(--dark-bg);
+        --surface-color: var(--dark-surface);
+        --card-color: var(--dark-card);
+        --text-color: var(--dark-text);
+        --text-secondary: var(--dark-text-secondary);
+        --border-color: #333;
+      }
 
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #0a0a0a;
-      color: white;
-      margin: 0;
-    }
+      [data-theme="light"] {
+        --bg-color: var(--light-bg);
+        --surface-color: var(--light-surface);
+        --card-color: var(--light-card);
+        --text-color: var(--light-text);
+        --text-secondary: var(--light-text-secondary);
+        --border-color: #e9ecef;
+      }
 
-    .header {
-      padding: 20px;
-      background: #1a1a1a;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-    .logo {
-      font-size: 24px;
-      color: #ff6b35;
-    }
+      body {
+        font-family: "Inter", sans-serif;
+        background: var(--bg-color);
+        color: var(--text-color);
+        line-height: 1.6;
+        transition: var(--transition);
+        min-height: 100vh;
+      }
 
-    .main {
-      padding: 20px;
-      max-width: 1200px;
-      margin: auto;
-    }
+      .header {
+        background: var(--card-color);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: var(--shadow);
+      }
 
-    .hero {
-      text-align: center;
-      margin-bottom: 30px;
-    }
+      .nav {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 80px;
+      }
 
-    .hero h1 {
-      color: #ff6b35;
-    }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: "Space Grotesk", sans-serif;
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: var(--primary-color);
+      }
 
-    .card {
-      background: #1a1a1a;
-      padding: 20px;
-      border-radius: 10px;
-      margin-bottom: 30px;
-    }
+      .logo i {
+        font-size: 2rem;
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
 
-    .btn {
-      padding: 10px 20px;
-      background: #ff6b35;
-      border: none;
-      color: white;
-      cursor: pointer;
-      border-radius: 6px;
-    }
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+      }
 
-    input {
-      padding: 10px;
-      width: 100%;
-      margin-bottom: 10px;
-    }
+      .nav-links a {
+        color: var(--text-color);
+        text-decoration: none;
+        font-weight: 500;
+        padding: 8px 16px;
+        border-radius: 8px;
+        transition: var(--transition);
+      }
 
-    img {
-      max-width: 100%;
-      margin-top: 10px;
-      border-radius: 10px;
-    }
-  </style>
-</head>
+      .nav-links a:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-2px);
+      }
 
-<body>
+      .theme-toggle {
+        background: var(--surface-color);
+        border: 2px solid var(--border-color);
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text-color);
+        font-size: 1.2rem;
+        transition: var(--transition);
+      }
 
-<!-- HEADER -->
-<header class="header">
-  <div class="logo">
-    🔥 FireWatch AI
-  </div>
-</header>
+      .theme-toggle:hover {
+        transform: rotate(180deg) scale(1.1);
+        border-color: var(--primary-color);
+      }
 
-<!-- MAIN -->
-<main class="main">
+      .main {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        min-height: calc(100vh - 160px);
+      }
 
-  <section class="hero">
-    <h1>AI Forest Fire Detection</h1>
-    <p>Upload images, videos, or use live camera for fire detection</p>
-  </section>
+      .hero {
+        text-align: center;
+        margin-bottom: 4rem;
+        padding: 4rem 0;
+      }
 
-  <!-- IMAGE -->
-  <div class="card">
-    <h2>Image Detection</h2>
+      .hero h1 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 3.5rem;
+        font-weight: 700;
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+      }
 
-    <form id="img-form">
-      <input type="file" id="image-upload" accept="image/*" required>
-      <button class="btn">Detect</button>
-    </form>
+      .hero p {
+        font-size: 1.2rem;
+        color: var(--text-secondary);
+        max-width: 600px;
+        margin: 0 auto;
+      }
 
-    <img id="result-img">
-  </div>
+      .detection-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+      }
 
-  <!-- VIDEO -->
-  <div class="card">
-    <h2>Video Detection</h2>
+      .card {
+        background: var(--card-color);
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        transition: var(--transition);
+      }
 
-    <form id="video-form">
-      <input type="file" id="video-upload" accept="video/*" required>
-      <button class="btn">Start Stream</button>
-    </form>
+      .card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+      }
 
-    <div id="stream-container"></div>
-  </div>
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1.5rem;
+      }
 
-  <!-- CAMERA -->
-  <div class="card">
-    <h2>Live Camera</h2>
+      .card-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: var(--gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+      }
 
-    <button class="btn" onclick="startCamera()">Start Camera</button>
+      .card h2 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-color);
+      }
 
-    <div id="camera-container"></div>
-  </div>
+      .form-group {
+        margin-bottom: 1.5rem;
+      }
 
-</main>
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--text-color);
+      }
 
-<script>
-/* IMAGE */
-document.getElementById("img-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
+      .form-control {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--surface-color);
+        color: var(--text-color);
+        font-size: 1rem;
+        transition: var(--transition);
+      }
 
-  const file = document.getElementById("image-upload").files[0];
-  const formData = new FormData();
-  formData.append("file", file);
+      .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+      }
 
-  const res = await fetch("/upload_image", {
-    method: "POST",
-    body: formData
-  });
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 24px;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        text-decoration: none;
+        justify-content: center;
+      }
 
-  const blob = await res.blob();
-  document.getElementById("result-img").src = URL.createObjectURL(blob);
-});
+      .btn-primary {
+        background: var(--gradient);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+      }
 
+      .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+      }
 
-/* VIDEO */
-document.getElementById("video-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
+      .btn-full {
+        width: 100%;
+      }
 
-  const file = document.getElementById("video-upload").files[0];
-  const formData = new FormData();
-  formData.append("file", file);
+      .img-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+      }
 
-  const res = await fetch("/upload_video", {
-    method: "POST",
-    body: formData
-  });
+      .img-result {
+        text-align: center;
+      }
 
-  const data = await res.json();
+      .img-result h3 {
+        margin-bottom: 1rem;
+        color: var(--text-color);
+        font-weight: 600;
+      }
 
-  document.getElementById("stream-container").innerHTML =
-    `<img src="${data.stream_url}" />`;
-});
+      .img-result img {
+        max-width: 100%;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        border: 2px solid var(--border-color);
+        transition: var(--transition);
+      }
 
+      .img-result img:hover {
+        transform: scale(1.02);
+        box-shadow: var(--shadow-hover);
+      }
 
-/* CAMERA */
-async function startCamera() {
-  const container = document.getElementById("camera-container");
+      .stream-container {
+        text-align: center;
+        margin-top: 2rem;
+        padding: 2rem;
+        background: var(--surface-color);
+        border-radius: var(--border-radius);
+        border: 2px dashed var(--border-color);
+      }
 
-  container.innerHTML = `
-    <video id="video" width="400" autoplay></video>
-    <br><br>
-    <button onclick="captureFrame()">Detect</button>
-    <canvas id="canvas" style="display:none;"></canvas>
-    <img id="live-result"/>
-  `;
+      .stream-container img {
+        max-width: 100%;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
 
-  const video = document.getElementById("video");
+      .realtime-section {
+        text-align: center;
+        padding: 3rem;
+        background: var(--surface-color);
+        border-radius: var(--border-radius);
+        margin-top: 2rem;
+      }
 
-  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-  video.srcObject = stream;
-}
+      .footer {
+        background: var(--card-color);
+        border-top: 1px solid var(--border-color);
+        padding: 2rem 0;
+        text-align: center;
+        color: var(--text-secondary);
+      }
 
+      .footer-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
 
-async function captureFrame() {
-  const video = document.getElementById("video");
-  const canvas = document.getElementById("canvas");
+      .footer-links {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-bottom: 1rem;
+      }
 
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
+      .footer-links a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: var(--transition);
+      }
 
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(video, 0, 0);
+      .footer-links a:hover {
+        color: var(--primary-color);
+      }
 
-  const blob = await new Promise(resolve =>
-    canvas.toBlob(resolve, "image/jpeg")
-  );
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: #fff;
+        animation: spin 1s ease-in-out infinite;
+      }
 
-  const formData = new FormData();
-  formData.append("file", blob, "frame.jpg");
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
 
-  const res = await fetch("/upload_image", {
-    method: "POST",
-    body: formData
-  });
+      .hidden {
+        display: none !important;
+      }
 
-  const resultBlob = await res.blob();
-  document.getElementById("live-result").src =
-    URL.createObjectURL(resultBlob);
-}
-</script>
+      @media (max-width: 768px) {
+        .nav {
+          padding: 0 1rem;
+          flex-wrap: wrap;
+          height: auto;
+          min-height: 80px;
+        }
+        .nav-links {
+          display: none;
+        }
+        .hero h1 {
+          font-size: 2.5rem;
+        }
+        .detection-grid {
+          grid-template-columns: 1fr;
+        }
+        .img-container {
+          grid-template-columns: 1fr;
+        }
+        .main {
+          padding: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-theme="dark">
+    <!-- Header -->
+    <header class="header">
+      <nav class="nav">
+        <div class="logo">
+          <i class="fas fa-fire"></i>
+          <span>FireWatch AI</span>
+        </div>
+        <ul class="nav-links">
+          <li>
+            <a href="#image-detection"
+              ><i class="fas fa-image"></i> Image Detection</a
+            >
+          </li>
+          <li>
+            <a href="#video-stream"
+              ><i class="fas fa-video"></i> Video Stream</a
+            >
+          </li>
+          <li>
+            <a href="#realtime"><i class="fas fa-camera"></i> Real-time</a>
+          </li>
+        </ul>
+        <button class="theme-toggle" onclick="toggleTheme()">
+          <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+      </nav>
+    </header>
 
-</body>
+    <!-- Main Content -->
+    <main class="main">
+      <section class="hero">
+        <h1>AI-Powered Forest Fire Detection</h1>
+        <p>
+          Advanced computer vision technology for early forest fire detection
+          and monitoring. Upload images, stream videos, or use real-time camera
+          feed for instant fire detection.
+        </p>
+      </section>
+
+      <div class="detection-grid">
+        <!-- Image Detection Card -->
+        <div class="card" id="image-detection">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-image"></i></div>
+            <h2>Image Detection</h2>
+          </div>
+          <form
+            id="img-form"
+            action="/upload_image"
+            method="post"
+            enctype="multipart/form-data"
+          >
+            <div class="form-group">
+              <label for="image-upload">Select Image File</label>
+              <input
+                type="file"
+                id="image-upload"
+                name="file"
+                class="form-control"
+                accept="image/*"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">
+              <i class="fas fa-search"></i>
+              <span class="btn-text">Detect Fire</span>
+              <span class="loading hidden"></span>
+            </button>
+          </form>
+          <div class="img-container">
+            <div class="img-result">
+              <h3>Original Image</h3>
+              <img id="orig-img" style="display: none" />
+              <div
+                id="orig-placeholder"
+                style="
+                  padding: 3rem;
+                  background: var(--surface-color);
+                  border-radius: 12px;
+                  color: var(--text-secondary);
+                "
+              >
+                <i
+                  class="fas fa-image"
+                  style="font-size: 3rem; margin-bottom: 1rem; display: block"
+                ></i>
+                Original image will appear here
+              </div>
+            </div>
+            <div class="img-result">
+              <h3>Detection Result</h3>
+              <img id="result-img" style="display: none" />
+              <div
+                id="result-placeholder"
+                style="
+                  padding: 3rem;
+                  background: var(--surface-color);
+                  border-radius: 12px;
+                  color: var(--text-secondary);
+                "
+              >
+                <i
+                  class="fas fa-fire"
+                  style="font-size: 3rem; margin-bottom: 1rem; display: block"
+                ></i>
+                Detection result will appear here
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Stream Card -->
+        <div class="card" id="video-stream">
+          <div class="card-header">
+            <div class="card-icon"><i class="fas fa-video"></i></div>
+            <h2>Video Stream Detection</h2>
+          </div>
+          <form id="stream-form" enctype="multipart/form-data">
+            <div class="form-group">
+              <label for="stream-video-file">Select Video File</label>
+              <input
+                type="file"
+                id="stream-video-file"
+                class="form-control"
+                accept="video/*"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">
+              <i class="fas fa-play"></i>
+              <span class="btn-text">Start Stream</span>
+              <span class="loading hidden"></span>
+            </button>
+          </form>
+          <div id="stream-container" class="stream-container">
+            <i
+              class="fas fa-video"
+              style="
+                font-size: 3rem;
+                margin-bottom: 1rem;
+                display: block;
+                color: var(--text-secondary);
+              "
+            ></i>
+            <p style="color: var(--text-secondary)">
+              Video stream will appear here
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time Detection -->
+      <section class="realtime-section" id="realtime">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <i class="fas fa-camera"></i>
+            </div>
+
+            <h2>Live Camera Detection</h2>
+          </div>
+
+          <button class="btn btn-primary" onclick="startCamera()">
+            <i class="fas fa-play"></i>
+
+            Start Camera
+          </button>
+
+          <br /><br />
+
+          <div id="camera-container"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-links">
+          <a
+            href="#"
+            title="An AI system to detect forest fires with high accuracy."
+            ><i class="fas fa-info-circle"></i> About</a
+          >
+          <a href="#" title="We do not collect or store any personal data."
+            ><i class="fas fa-shield-alt"></i> Privacy</a
+          >
+          <a href="mailto:thilak22005@gmail.com"
+            ><i class="fas fa-envelope"></i> Contact</a
+          >
+          <a href="https://github.com/thilak-r"
+            ><i class="fab fa-github"></i> GitHub</a
+          >
+        </div>
+        <p>&copy; 2024 FireWatch AI. Advanced Forest Fire Detection System.</p>
+      </div>
+    </footer>
+
+    <script>
+      // Theme toggle
+      function toggleTheme() {
+        const body = document.body;
+        const themeIcon = document.getElementById("theme-icon");
+        if (body.getAttribute("data-theme") === "dark") {
+          body.setAttribute("data-theme", "light");
+          themeIcon.className = "fas fa-sun";
+          localStorage.setItem("firewatch_theme", "light");
+        } else {
+          body.setAttribute("data-theme", "dark");
+          themeIcon.className = "fas fa-moon";
+          localStorage.setItem("firewatch_theme", "dark");
+        }
+      }
+
+      const savedTheme = localStorage.getItem("firewatch_theme") || "dark";
+      document.body.setAttribute("data-theme", savedTheme);
+      document.getElementById("theme-icon").className =
+        savedTheme === "dark" ? "fas fa-moon" : "fas fa-sun";
+
+      // Notification system
+      function showNotification(message, type = "info") {
+        const notification = document.createElement("div");
+        notification.style.cssText = `
+        position: fixed; top: 20px; right: 20px;
+        padding: 1rem 1.5rem;
+        background: ${type === "success" ? "#10b981" : type === "error" ? "#ef4444" : "var(--primary-color)"};
+        color: white; border-radius: 12px; box-shadow: var(--shadow);
+        z-index: 9999; transform: translateX(400px);
+        transition: var(--transition); max-width: 300px;
+      `;
+        notification.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <i class="fas fa-${type === "success" ? "check-circle" : type === "error" ? "exclamation-circle" : "info-circle"}"></i>
+          <span>${message}</span>
+        </div>`;
+        document.body.appendChild(notification);
+        setTimeout(() => {
+          notification.style.transform = "translateX(0)";
+        }, 100);
+        setTimeout(() => {
+          notification.style.transform = "translateX(400px)";
+          setTimeout(() => {
+            if (notification.parentNode)
+              notification.parentNode.removeChild(notification);
+          }, 300);
+        }, 3000);
+      }
+
+      // Image upload handler
+      document
+        .getElementById("img-form")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const file = e.target.querySelector('input[type="file"]').files[0];
+          if (!file) {
+            showNotification("Please select an image", "error");
+            return;
+          }
+
+          const btn = e.target.querySelector("button");
+          const btnText = btn.querySelector(".btn-text");
+          const loading = btn.querySelector(".loading");
+          btnText.classList.add("hidden");
+          loading.classList.remove("hidden");
+          btn.disabled = true;
+
+          const origImg = document.getElementById("orig-img");
+          const origPlaceholder = document.getElementById("orig-placeholder");
+          origImg.src = URL.createObjectURL(file);
+          origImg.style.display = "block";
+          origPlaceholder.style.display = "none";
+
+          const formData = new FormData();
+          formData.append("file", file);
+
+          try {
+            const res = await fetch("/upload_image", {
+              method: "POST",
+              body: formData,
+            });
+            if (!res.ok)
+              throw new Error(`Server error: ${res.status} ${res.statusText}`);
+            const blob = await res.blob();
+            const resultImg = document.getElementById("result-img");
+            const resultPlaceholder =
+              document.getElementById("result-placeholder");
+            resultImg.src = URL.createObjectURL(blob);
+            resultImg.style.display = "block";
+            resultPlaceholder.style.display = "none";
+            showNotification("Image processed successfully!", "success");
+          } catch (err) {
+            console.error("Image processing error:", err);
+            if (
+              err.message.includes("Failed to fetch") ||
+              err.message.includes("ERR_CONNECTION_RESET")
+            ) {
+              showNotification(
+                "Connection failed. Please check if the Flask server is running on port 5000.",
+                "error",
+              );
+            } else {
+              showNotification(
+                "Image processing failed. Please try again.",
+                "error",
+              );
+            }
+            document.getElementById("result-img").style.display = "none";
+            document.getElementById("result-placeholder").style.display =
+              "block";
+          } finally {
+            btnText.classList.remove("hidden");
+            loading.classList.add("hidden");
+            btn.disabled = false;
+          }
+        });
+
+      // Video stream handler
+      document
+        .getElementById("stream-form")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const file = document.getElementById("stream-video-file").files[0];
+          if (!file) {
+            showNotification("Please select a video file", "error");
+            return;
+          }
+
+          const btn = e.target.querySelector("button");
+          const btnText = btn.querySelector(".btn-text");
+          const loading = btn.querySelector(".loading");
+          btnText.classList.add("hidden");
+          loading.classList.remove("hidden");
+          btn.disabled = true;
+
+          const container = document.getElementById("stream-container");
+          container.innerHTML = `<div style="padding: 2rem;"><div class="loading" style="margin: 0 auto 1rem;"></div><p><b>Uploading and starting stream...</b></p></div>`;
+
+          const formData = new FormData();
+          formData.append("file", file);
+
+          try {
+            const res = await fetch("/upload_video", {
+              method: "POST",
+              body: formData,
+            });
+            if (!res.ok)
+              throw new Error(`Server error: ${res.status} ${res.statusText}`);
+            const data = await res.json();
+            if (data.stream_url) {
+              container.innerHTML = `
+            <h3 style="margin-bottom: 1rem; color: var(--text-color);"><i class="fas fa-broadcast-tower"></i> Live Detection Stream</h3>
+            <img src="${data.stream_url}" style="max-width: 100%; border-radius: 12px; box-shadow: var(--shadow);" />
+            <p style="margin-top: 1rem; color: var(--text-secondary); font-size: 0.9rem;"><i class="fas fa-info-circle"></i> Real-time fire detection in progress</p>`;
+              showNotification("Video stream started successfully!", "success");
+            } else {
+              throw new Error("Invalid response from server");
+            }
+          } catch (err) {
+            console.error("Streaming error:", err);
+            showNotification(
+              "Video streaming failed. Please ensure the Flask server is running.",
+              "error",
+            );
+            container.innerHTML = `
+          <i class="fas fa-exclamation-triangle" style="font-size: 3rem; margin-bottom: 1rem; display: block; color: var(--primary-color);"></i>
+          <p style="color: var(--text-secondary);">Failed to start video stream. Please ensure the Flask server is running and try again.</p>`;
+          } finally {
+            btnText.classList.remove("hidden");
+            loading.classList.add("hidden");
+            btn.disabled = false;
+          }
+        });
+
+      // Smooth scrolling
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", function (e) {
+          e.preventDefault();
+          const href = this.getAttribute("href");
+          if (href && href !== "#") {
+            const target = document.querySelector(href);
+            if (target)
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+
+      // Scroll animations
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.style.opacity = "1";
+              entry.target.style.transform = "translateY(0)";
+            }
+          });
+        },
+        { threshold: 0.1, rootMargin: "0px 0px -50px 0px" },
+      );
+
+      document.querySelectorAll(".card").forEach((card, index) => {
+        card.style.opacity = "0";
+        card.style.transform = "translateY(30px)";
+        card.style.transition = "opacity 0.6s ease, transform 0.6s ease";
+        card.style.transitionDelay = `${index * 0.1}s`;
+        observer.observe(card);
+      });
+
+      // Ctrl+K theme shortcut
+      document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+          e.preventDefault();
+          toggleTheme();
+        }
+      });
+    </script>
+    <script>
+      let videoStream;
+
+      /* START CAMERA */
+      async function startCamera() {
+        const container = document.getElementById("camera-container");
+
+        container.innerHTML = `
+
+<video id="video" autoplay playsinline
+style="width:100%;max-width:450px;border-radius:12px;"></video>
+
+<br><br>
+
+<button class="btn btn-primary" onclick="captureFrame()">
+
+Detect Fire
+
+</button>
+
+<br><br>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<img id="live-result"
+style="width:100%;max-width:450px;border-radius:12px;margin-top:1rem;"/>
+
+`;
+
+        const video = document.getElementById("video");
+
+        videoStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+        });
+
+        video.srcObject = videoStream;
+      }
+
+      /* CAPTURE FRAME */
+      async function captureFrame() {
+        const video = document.getElementById("video");
+
+        const canvas = document.getElementById("canvas");
+
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = video.videoWidth;
+
+        canvas.height = video.videoHeight;
+
+        ctx.drawImage(video, 0, 0);
+
+        canvas.toBlob(async (blob) => {
+          const formData = new FormData();
+
+          formData.append("file", blob, "frame.jpg");
+
+          const res = await fetch("/upload_image", {
+            method: "POST",
+
+            body: formData,
+          });
+
+          const resultBlob = await res.blob();
+
+          document.getElementById("live-result").src =
+            URL.createObjectURL(resultBlob);
+        });
+      }
+    </script>
+  </body>
 </html>
